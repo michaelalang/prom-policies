@@ -1,0 +1,84 @@
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  importDerivedRoles:
+    - common_roles
+  resource: "metric"
+  rules:
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - superuser
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - node_dashboard_cpu
+       - node_dashboard_memory
+      condition:
+        match:
+          expr: request.principal.id in ["namespace2"]
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - node_dashboard_cpu
+      condition:
+        match:
+          expr: request.principal.id in ["namespace1"]
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - node_dashboard_cpu
+       - node_dashboard_memory
+       - node_dashboard_disk
+      condition:
+        match:
+          expr: request.principal.id in ["namespace3"]
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - node_dashboard_cpu
+       - node_dashboard_memory
+       - node_dashboard_disk
+       - node_dashboard_network
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id in ["namespace4"]
+    - actions: ["response"]
+      effect: EFFECT_ALLOW  
+      roles:
+        - "user"
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id in ["namespace4"]
+    - actions: ["response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "user"
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id in ["namespace2"]
+    - actions: ["response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "user"
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id in ["namespace3"]
+    - actions: ["response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "user"
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id in ["namespace1"]

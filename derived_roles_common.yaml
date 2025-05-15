@@ -1,0 +1,128 @@
+---
+apiVersion: "api.cerbos.dev/v1"
+derivedRoles:
+  name: common_roles
+  definitions:
+    - name: superuser
+      parentRoles: ["user"]
+      condition:
+        match:
+          expr: request.principal.id == "superuser"
+    - name: owner
+      parentRoles: ["user"]
+      condition:
+        match:
+          expr: request.resource.attr.owner == request.principal.id
+    - name: node_dashboard
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_cpu
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.name.matches("^node_cpu_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_cpu_labels
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - any:
+                  of:
+                    - expr: request.resource.attr.name in ["instance", "mode", "job", "cpu"]
+                    - expr: request.resource.attr.name.matches("^node_cpu_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "label"
+    - name: node_dashboard_memory
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.name.matches("^node_memory_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_memory_labels
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - any:
+                  of:
+                    - expr: request.resource.attr.name in ["instance", "mode", "job"]
+                    - expr: request.resource.attr.name.matches("^node_memory_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "label"
+    - name: node_dashboard_disk
+      parentRoles: ["user"]
+      condition:
+       match:
+          all:
+            of:
+              - expr: request.resource.attr.name.matches("^node_disk_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_disk_labels
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - any:
+                  of:
+                    - expr: request.resource.attr.name in ["instance", "job", "device"]
+                    - expr: request.resource.attr.name.matches("^node_disk_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "label"
+    - name: node_dashboard_filesystem
+      parentRoles: ["user"]
+      condition:
+       match:
+          all:
+            of:
+              - expr: request.resource.attr.name.matches("^node_filesystem_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_filesystem_labels
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - any:
+                  of:
+                    - expr: request.resource.attr.name in ["instance", "job", "device"]
+                    - expr: request.resource.attr.name.matches("^node_fileststem_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "label"
+    - name: node_dashboard_network
+      parentRoles: ["user"]
+      condition:
+       match:
+          all:
+            of:
+              - expr: request.resource.attr.name.matches("^node_network_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "metric"
+    - name: node_dashboard_network_labels
+      parentRoles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - any:
+                  of:
+                    - expr: request.resource.attr.name in ["instance", "job", "device"]
+                    - expr: request.resource.attr.name.matches("^node_network_.*")
+              - expr: request.resource.attr.job == "node"
+              - expr: request.resource.attr.kind == "label"
