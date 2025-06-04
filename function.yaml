@@ -6,7 +6,23 @@ resourcePolicy:
     - common_roles
   resource: "function"
   rules:
-    - actions: ['*']
+    - actions: ["read", "response"]
       effect: EFFECT_ALLOW
       roles:
-        - "user"
+        - Admin
+    - actions: ["read","response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeCPU
+      condition:
+        match:
+          all:
+            of:
+            - expr: request.principal.id == "namespace1"
+    - actions: ["read","response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeCPU
+        - NodeMemory
+        - NodeDisk
+        - NodeNetwork

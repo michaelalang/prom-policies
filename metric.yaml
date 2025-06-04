@@ -10,75 +10,122 @@ resourcePolicy:
       effect: EFFECT_ALLOW
       derivedRoles:
        - superuser
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      derivedRoles:
-       - node_dashboard_cpu
-       - node_dashboard_memory
-      condition:
-        match:
-          expr: request.principal.id in ["namespace2"]
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      derivedRoles:
-       - node_dashboard_cpu
-      condition:
-        match:
-          expr: request.principal.id in ["namespace1"]
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      derivedRoles:
-       - node_dashboard_cpu
-       - node_dashboard_memory
-       - node_dashboard_disk
-      condition:
-        match:
-          expr: request.principal.id in ["namespace3"]
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      derivedRoles:
-       - node_dashboard_cpu
-       - node_dashboard_memory
-       - node_dashboard_disk
-       - node_dashboard_network
-      condition:
-        match:
-          all:
-            of:
-            - expr: request.principal.id in ["namespace4"]
-    - actions: ["response"]
-      effect: EFFECT_ALLOW  
       roles:
-        - "user"
+       - Admin
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeCPU
       condition:
         match:
-          all:
+          any:
             of:
-            - expr: request.principal.id in ["namespace4"]
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
+                  - expr: request.resource.attr.kind == "metric"
+                  - expr: request.resource.attr.instance.matches("^server.*")
     - actions: ["response"]
       effect: EFFECT_ALLOW
       roles:
-        - "user"
+        - NodeCPU
       condition:
         match:
-          all:
+          any:
             of:
-            - expr: request.principal.id in ["namespace2"]
+              - all:
+                  of:
+                  - expr: request.principal.id == "namespace1"
+                  - expr: request.resource.attr.instance.matches("^server0[25].*")
+                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
+                  - expr: request.resource.attr.kind == "metric"
     - actions: ["response"]
       effect: EFFECT_ALLOW
       roles:
-        - "user"
+        - NodeCPU
       condition:
         match:
-          all:
+          any:
             of:
-            - expr: request.principal.id in ["namespace3"]
+              - all:
+                  of:
+                  - expr: request.principal.id != "namespace1"
+                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
+                  - expr: request.resource.attr.kind == "metric"
+                  - expr: request.resource.attr.instance.matches("^server.*")
+
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeMemory
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_memory_.*")
+                  - expr: request.resource.attr.kind == "metric"
+                  - expr: request.resource.attr.instance.matches("^server.*")
     - actions: ["response"]
       effect: EFFECT_ALLOW
       roles:
-        - "user"
+        - NodeMemory
       condition:
         match:
-          all:
+          any:
             of:
-            - expr: request.principal.id in ["namespace1"]
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_memory_.*")
+                  - expr: request.resource.attr.kind == "metric"
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeDisk
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_disk_.*")
+                  - expr: request.resource.attr.kind == "metric"
+                  - expr: request.resource.attr.instance.matches("^server.*")
+    - actions: ["response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeDisk
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_disk_.*")
+                  - expr: request.resource.attr.kind == "metric"
+    - actions: ["read"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeNetwork
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_network_.*")
+                  - expr: request.resource.attr.kind == "metric"
+                  - expr: request.resource.attr.instance.matches("^server.*")
+    - actions: ["response"]
+      effect: EFFECT_ALLOW
+      roles:
+        - NodeNetwork
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: request.resource.attr.name.matches("^node_network_.*")
+                  - expr: request.resource.attr.kind == "metric"
