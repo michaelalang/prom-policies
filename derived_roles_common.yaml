@@ -13,43 +13,13 @@ derivedRoles:
       condition:
         match:
           expr: request.resource.attr.owner == request.principal.id
-    - name: node_dashboard_cpu
-      parentRoles: ["user"]
+    - name: ACM
+      parentRoles: ["NodeCPU"]
       condition:
         match:
-          all:
-            of:
-              - expr: request.resource.attr.name.matches("^node_cpu_.*")
-              - expr: request.resource.attr.job == "node"
-    - name: node_dashboard_memory
-      parentRoles: ["user"]
+          expr: request.principal.id in ["namespace2", "namespace3", "namespace4", "namespace1"]
+    - name: ACM1
+      parentRoles: ["NodeCPU"]
       condition:
         match:
-          all:
-            of:
-              - expr: request.resource.attr.name.matches("^node_memory_.*")
-              - expr: request.resource.attr.job == "node"
-    - name: node_dashboard_disk
-      parentRoles: ["user"]
-      condition:
-       match:
-          all:
-            of:
-              - expr: request.resource.attr.name.matches("^node_disk_.*")
-              - expr: request.resource.attr.job == "node"
-    - name: node_dashboard_filesystem
-      parentRoles: ["user"]
-      condition:
-       match:
-          all:
-            of:
-              - expr: request.resource.attr.name.matches("^node_filesystem_.*")
-              - expr: request.resource.attr.job == "node"
-    - name: node_dashboard_network
-      parentRoles: ["user"]
-      condition:
-       match:
-          all:
-            of:
-              - expr: request.resource.attr.name.matches("^node_network_.*")
-              - expr: request.resource.attr.job == "node"
+          expr: request.principal.id in ["namespace99"]

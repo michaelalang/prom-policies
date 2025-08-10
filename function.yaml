@@ -13,16 +13,4 @@ resourcePolicy:
     - actions: ["read","response"]
       effect: EFFECT_ALLOW
       roles:
-        - NodeCPU
-      condition:
-        match:
-          all:
-            of:
-            - expr: request.principal.id == "namespace1"
-    - actions: ["read","response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeCPU
-        - NodeMemory
-        - NodeDisk
-        - NodeNetwork
+        - User

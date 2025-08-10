@@ -1,0 +1,36 @@
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  importDerivedRoles:
+    - common_roles
+  resource: "alert"
+  rules:
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+       - superuser
+      roles:
+       - Admin
+    - actions: ["read", "response"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - ACM
+      condition:
+        match:
+          any:
+            of:
+              - all:
+                  of:
+                  - expr: has(request.resource.attr.cluster)
+                  - any:
+                      of:
+                      - expr: request.resource.attr.cluster == "" # query for cluster!=""
+                      - expr: request.resource.attr.cluster.matches("^us-east-1$")
+                      - expr: request.resource.attr.cluster in request.principal.attr.cluster
+                      - expr: request.resource.attr.cluster in request.principal.attr.clusterqueries
+                      - expr: request.resource.attr.cluster.matches(request.principal.attr.clustermatch)
+                  - none:
+                      of:
+                      - expr: has(request.resource.attr.namespace)
+

@@ -4,6 +4,7 @@ resourcePolicy:
   version: "default"
   importDerivedRoles:
     - common_roles
+    - node_exporter_roles
   resource: "metric"
   rules:
     - actions: ["*"]
@@ -12,120 +13,42 @@ resourcePolicy:
        - superuser
       roles:
        - Admin
-    - actions: ["read"]
+    - actions: ["read", "response"]
       effect: EFFECT_ALLOW
-      roles:
-        - NodeCPU
+      derivedRoles:
+        - ACM
       condition:
         match:
           any:
             of:
               - all:
                   of:
-                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
-                  - expr: request.resource.attr.kind == "metric"
-                  - expr: request.resource.attr.instance.matches("^server.*")
-    - actions: ["response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeCPU
-      condition:
-        match:
-          any:
-            of:
+                  - expr: has(request.resource.attr.cluster)
+                  - any:
+                      of:
+                      - expr: request.resource.attr.cluster == "" # query for cluster!=""
+                      - expr: request.resource.attr.cluster in request.principal.attr.cluster
+                      - expr: request.resource.attr.cluster in request.principal.attr.clusterqueries
+                      - expr: request.resource.attr.cluster.matches(request.principal.attr.clustermatch)
+                  - none:
+                      of:
+                      - expr: has(request.resource.attr.namespace)
               - all:
                   of:
-                  - expr: request.principal.id == "namespace1"
-                  - expr: request.resource.attr.instance.matches("^server0[25].*")
-                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
-                  - expr: request.resource.attr.kind == "metric"
-    - actions: ["response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeCPU
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.principal.id != "namespace1"
-                  - expr: request.resource.attr.name.matches("^node_cpu_.*")
-                  - expr: request.resource.attr.kind == "metric"
-                  - expr: request.resource.attr.instance.matches("^server.*")
+                  - expr: has(request.resource.attr.cluster)
+                  - expr: has(request.resource.attr.namespace)
+                  - any:
+                      of:
+                      - expr: request.resource.attr.cluster == "" # query for cluster!=""
+                      - expr: request.resource.attr.cluster in request.principal.attr.cluster
+                      - expr: request.resource.attr.cluster in request.principal.attr.clusterqueries
+                      - expr: request.resource.attr.cluster.matches(request.principal.attr.clustermatch)
+                  - any:
+                      of:
+                      - expr: request.resource.attr.namespace in request.principal.attr.namespace
+                      - expr: request.resource.attr.namespace in request.principal.attr.namespacequeries
+                      - expr: request.resource.attr.namespace.matches(request.principal.attr.namespacematch)
+                  - none:
+                      of:
+                      - expr: request.resource.attr.job == "invalid"
 
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeMemory
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_memory_.*")
-                  - expr: request.resource.attr.kind == "metric"
-                  - expr: request.resource.attr.instance.matches("^server.*")
-    - actions: ["response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeMemory
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_memory_.*")
-                  - expr: request.resource.attr.kind == "metric"
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeDisk
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_disk_.*")
-                  - expr: request.resource.attr.kind == "metric"
-                  - expr: request.resource.attr.instance.matches("^server.*")
-    - actions: ["response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeDisk
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_disk_.*")
-                  - expr: request.resource.attr.kind == "metric"
-    - actions: ["read"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeNetwork
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_network_.*")
-                  - expr: request.resource.attr.kind == "metric"
-                  - expr: request.resource.attr.instance.matches("^server.*")
-    - actions: ["response"]
-      effect: EFFECT_ALLOW
-      roles:
-        - NodeNetwork
-      condition:
-        match:
-          any:
-            of:
-              - all:
-                  of:
-                  - expr: request.resource.attr.name.matches("^node_network_.*")
-                  - expr: request.resource.attr.kind == "metric"
